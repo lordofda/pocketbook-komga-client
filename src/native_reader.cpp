@@ -1,6 +1,7 @@
 #include "native_reader.h"
 
 #include "device.h"
+#include "reader_redraw_policy.h"
 #include "settings.h"
 
 #include <QByteArray>
@@ -137,11 +138,13 @@ void NativeReader::show(const QString &path, int page, int pageCount, const QStr
   if (!active_) {
     activate();
   }
-  if (path_ == localPath && page_ == page && pageCount_ == pageCount && title_ == title &&
-      completed_ == completed && status_ == status && syncEnabled_ == syncEnabled &&
-      cancelDownloadsEnabled_ == cancelDownloadsEnabled) {
-    return;
-  }
+  const ReaderRedrawState current{path_,          title_,                 status_,
+                                  page_,          pageCount_,             completed_,
+                                  chromeVisible_, syncEnabled_,           cancelDownloadsEnabled_};
+  const ReaderRedrawState next{localPath,      title,                 status,
+                               page,           pageCount,             completed,
+                               chromeVisible_, syncEnabled,           cancelDownloadsEnabled};
+  const bool redraw = shouldRedrawReader(current, next);
   path_ = localPath;
   page_ = page;
   pageCount_ = pageCount;
@@ -150,7 +153,9 @@ void NativeReader::show(const QString &path, int page, int pageCount, const QStr
   status_ = status;
   syncEnabled_ = syncEnabled;
   cancelDownloadsEnabled_ = cancelDownloadsEnabled;
-  drawTimer_.start();
+  if (redraw) {
+    drawTimer_.start();
+  }
 }
 
 void NativeReader::close() {

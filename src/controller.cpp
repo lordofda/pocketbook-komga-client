@@ -1632,6 +1632,9 @@ void AppController::onRequestFailed(const QString &message, int requestId) {
 }
 
 void AppController::onBusyChanged(bool busy) {
+  if (busy_ == busy) {
+    return;
+  }
   busy_ = busy;
   emit stateChanged();
 }

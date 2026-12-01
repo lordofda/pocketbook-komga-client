@@ -36,3 +36,9 @@ add_komga_host_test(list_model_tests
   ../../src/models.h
   ../../src/models.cpp
 )
+
+add_komga_host_test(reader_redraw_policy_tests
+  test_reader_redraw_policy.cpp
+  ../../src/reader_redraw_policy.h
+  ../../src/reader_redraw_policy.cpp
+)

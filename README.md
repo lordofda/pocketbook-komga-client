@@ -6,6 +6,11 @@ A native Qt Quick / C++ Komga reader for PocketBook InkPad Color 3 (B288). It do
 
 **Tested on device:** PocketBook InkPad Color 3 (B288), including setup, downloads, offline reading, account switching, progress sync, and reader controls.
 
+## Screenshots
+
+<img src="screenshots/scr0001.png" alt="Komga Reader screenshot 1" width="420">
+<img src="screenshots/scr0002.png" alt="Komga Reader screenshot 2" width="420">
+
 ## Features
 
 - Native PocketBook app, sideloaded as `komga-reader.app`.
@@ -86,8 +91,9 @@ ctest --test-dir build-host --output-on-failure
 | `settings_tests` | Account initialization, startup/active selection, account deletion guards, connection save/clear, TLS pin handling, status bar preference, cache paths, URL/fingerprint normalization. |
 | `book_store_tests` | Manifest creation/load/save validation, page files and extension mapping, download completeness, pending progress, cache enumeration/stats, deletion, legacy cache directories. |
 | `list_model_tests` | Role names/data, item resets and count notifications, download and SYNC badge updates, contains/prefix filtering, row lookup helpers. |
+| `reader_redraw_policy_tests` | Native reader redraw decisions: page changes repaint, chrome-only status changes repaint only when chrome is visible. |
 
-`AppController`, `KomgaApi`, QML chrome, the native InkView reader, and firmware status bar behavior are not automated in these host tests. Those paths still rely on `qmllint`, ARM build success, and device acceptance checks.
+`AppController`, `KomgaApi`, QML chrome, InkView rendering/input, and firmware status bar behavior are not automated in these host tests. Those paths still rely on `qmllint`, ARM build success, and device acceptance checks.
 
 ## Project layout
 
@@ -98,6 +104,7 @@ ctest --test-dir build-host --output-on-failure
 - `src/komga_api.cpp` — Komga REST client, TLS pinning, downloads.
 - `src/book_store.cpp` — offline cache, manifests, color cache tracking.
 - `src/native_reader.cpp` — InkView bitmap rendering and reader input.
+- `src/reader_redraw_policy.cpp` — host-testable native reader redraw decision.
 - `src/settings.cpp` — persisted settings.
 - `src/device.cpp` — InkView screen/font/bootstrap and system status bar control.
 - `tests/host/` — desktop Qt unit tests for settings/accounts, cache manifests/pages, and list model behavior.

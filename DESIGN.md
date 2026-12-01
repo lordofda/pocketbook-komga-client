@@ -350,6 +350,8 @@ To preserve scroll position during downloads, `ListModel::markDownloaded(id, dow
 
 This avoids disruptive model resets while still refreshing row badges.
 
+The native reader uses a separate redraw policy. A page path, page number, or page count change always starts a redraw. Status text, sync availability, download-cancel state, title, and completion state are stored on every `show()` call but only trigger a redraw when chrome is visible. This prevents download progress and delayed progress-sync signals from blinking a page whose chrome is hidden; showing chrome later redraws with the latest stored values. `AppController::onBusyChanged()` also ignores repeated identical busy values.
+
 ## 11. Build and release process
 
 Build:
@@ -376,15 +378,16 @@ cmake --build build-host
 ctest --test-dir build-host --output-on-failure
 ```
 
-The host project registers three CTest targets:
+The host project registers four CTest targets:
 
 | Target | Source | Coverage |
 |---|---|---|
 | `settings_tests` | `tests/host/test_settings.cpp` with `src/settings.cpp` | Account initialization, startup/active selection, deletion guards, account list metadata, connection validation/normalization, TLS pin handling, status bar preference, cache paths. |
 | `book_store_tests` | `tests/host/test_book_store.cpp` with `src/settings.cpp` and `src/book_store.cpp` | Manifest validation, page storage, media-type extensions, download completeness, progress state, cache enumeration/stats, deletion, legacy directory fallback. |
 | `list_model_tests` | `tests/host/test_list_model.cpp` with `src/models.cpp` | Role names/data, model resets, badge and metadata updates, `dataChanged()` roles, contains/prefix filtering, row lookup. |
+| `reader_redraw_policy_tests` | `tests/host/test_reader_redraw_policy.cpp` with `src/reader_redraw_policy.cpp` | Page-change redraws, hidden-chrome status suppression, visible-chrome status updates, chrome visibility changes. |
 
-Tests use `QTemporaryDir` fixtures so settings.ini and book cache files are isolated. `AppController`, `KomgaApi`, QML chrome, native InkView rendering/input, and firmware status bar behavior are intentionally outside the host suite; they require seams, loopback integration tests, `qmllint`, ARM build validation, and manual device checks.
+Tests use `QTemporaryDir` fixtures so settings.ini and book cache files are isolated. `AppController`, `KomgaApi`, QML chrome, native InkView rendering/input, and firmware status bar behavior are intentionally outside the host suite; they require seams, loopback integration tests, `qmllint`, ARM build validation, and manual device checks. The redraw decision itself is covered by `reader_redraw_policy_tests`.
 
 Releases:
 
@@ -432,7 +435,7 @@ Releases:
 Before release:
 
 1. `qmllint` passes for every QML file in `qml/komga.qrc`.
-2. All three host CTest targets pass via `ctest --test-dir build-host --output-on-failure`.
+2. All four host CTest targets pass via `ctest --test-dir build-host --output-on-failure`.
 3. `./build.sh` succeeds and produces a 32-bit ARM `komga-reader.app`.
 4. `git diff --check` passes.
 5. Binary SHA-256 is recorded in release notes.
@@ -456,3 +459,6 @@ Device acceptance checks (manual only):
 - Download does not create reading progress.
 - Progress sync with server-ahead protection.
 - Reader controls and status bar toggle.
+- Page turns in native reader show one visible refresh, not extra blinks from delayed progress sync.
+- Downloads and progress updates do not blink the page while native chrome is hidden.
+- Showing native chrome during or after downloads displays current status, Sync, and Cancel state.

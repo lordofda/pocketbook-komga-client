@@ -31,6 +31,8 @@ pocketbook_add_app(komga-reader
     src/book_store.cpp
     src/native_reader.h
     src/native_reader.cpp
+    src/reader_redraw_policy.h
+    src/reader_redraw_policy.cpp
     src/controller.h
     src/controller.cpp
   QRC qml/komga.qrc
